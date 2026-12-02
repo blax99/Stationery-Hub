@@ -1,9 +1,7 @@
 {% extends "base.html" %} {% load static %} {% block title %}Sign In -
-Stationery Hub{% endblock %}
-{% block page_background %}bg-[#f5ede0] dark:bg-gray-950{% endblock %}
-{% block content %}
+Stationery Hub{% endblock %} {% block page_background %}bg-[#f5ede0]
+dark:bg-gray-950{% endblock %} {% block content %}
 <style>
-
   #account-created-toast {
     position: fixed;
     top: 5rem;
@@ -18,8 +16,40 @@ Stationery Hub{% endblock %}
     color: #fff;
     font-size: 0.875rem;
     font-weight: 500;
-    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1),
+    box-shadow:
+      0 10px 15px -3px rgb(0 0 0 / 0.1),
       0 4px 6px -4px rgb(0 0 0 / 0.1);
+  }
+  .login-tabs {
+    display: flex;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .login-tab {
+    flex: 1;
+    padding: 0.75rem 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #6b7280;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    cursor: pointer;
+  }
+  .login-tab[aria-selected="true"] {
+    color: #b45309;
+    border-bottom-color: #b45309;
+  }
+  .dark .login-tabs {
+    border-bottom-color: #374151;
+  }
+  .dark .login-tab {
+    color: #9ca3af;
+  }
+  .dark .login-tab[aria-selected="true"] {
+    color: #fca5a5;
+    border-bottom-color: #ef4444;
   }
 </style>
 
@@ -28,15 +58,43 @@ Stationery Hub{% endblock %}
   role="status"
   aria-live="polite"
   class="hidden"
->
-</div>
+></div>
 
 <div
   class="min-h-[80vh] flex flex-col items-center justify-center bg-[#f5ede0] dark:bg-gray-950 px-4 py-12"
 >
-  <div class="w-full max-w-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl shadow-md p-8">
-    <p class="text-xs tracking-widest text-gray-500 dark:text-gray-400 uppercase mb-2">Welcome</p>
-    <h1 class="text-4xl font-serif mb-8 text-gray-900 dark:text-gray-50">Sign In</h1>
+  <div
+    class="w-full max-w-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl shadow-md p-8"
+  >
+    <p
+      class="text-xs tracking-widest text-gray-500 dark:text-gray-400 uppercase mb-2"
+    >
+      Welcome
+    </p>
+    <h1 class="text-4xl font-serif mb-8 text-gray-900 dark:text-gray-50">
+      Sign In
+    </h1>
+    <div class="login-tabs" role="tablist">
+      <button
+        type="button"
+        id="tab-user"
+        class="login-tab"
+        role="tab"
+        aria-selected="true"
+      >
+        User
+      </button>
+      <button
+        type="button"
+        id="tab-admin"
+        class="login-tab"
+        role="tab"
+        aria-selected="false"
+      >
+        Admin
+      </button>
+    </div>
+    <p id="tab-hint" class="text-sm text-gray-500 dark:text-gray-400 mb-4"></p>
 
     <div
       id="error-message"
@@ -45,7 +103,8 @@ Stationery Hub{% endblock %}
 
     <form id="login-form" class="space-y-5">
       <div>
-        <label class="block text-xs tracking-wider text-gray-600 dark:text-gray-300 uppercase mb-1"
+        <label
+          class="block text-xs tracking-wider text-gray-600 dark:text-gray-300 uppercase mb-1"
           >Email Address</label
         >
         <input
@@ -58,7 +117,8 @@ Stationery Hub{% endblock %}
       </div>
 
       <div>
-        <label class="block text-xs tracking-wider text-gray-600 dark:text-gray-300 uppercase mb-1"
+        <label
+          class="block text-xs tracking-wider text-gray-600 dark:text-gray-300 uppercase mb-1"
           >Password</label
         >
         <div class="relative">
@@ -98,19 +158,6 @@ Stationery Hub{% endblock %}
         Sign In
       </button>
     </form>
-
-    <div class="flex items-center gap-4 my-6">
-      <div class="flex-1 h-px bg-gray-200 dark:bg-gray-700"></div>
-      <span class="text-sm text-gray-400 dark:text-gray-500">or</span>
-      <div class="flex-1 h-px bg-gray-200 dark:bg-gray-700"></div>
-    </div>
-
-    <button
-      id="admin-sign-in"
-      type="button"
-      class="w-full rounded-md border border-amber-700 dark:border-red-700 text-amber-700 dark:text-red-300 py-3 font-semibold hover:bg-amber-50 dark:hover:bg-red-900/30 transition cursor-pointer"
-    >
-      Sign in as Admin
     </button>
     <p class="text-center text-sm text-gray-600 dark:text-gray-300 mt-6">
       Don't have an account?
@@ -120,15 +167,18 @@ Stationery Hub{% endblock %}
         >Create one</a
       >
     </p>
-
   </div>
 </div>
 
 <script>
-  const adminSignInButton = document.getElementById("admin-sign-in");
   const loginForm = document.getElementById("login-form");
   const loginSubmitButton = loginForm.querySelector('button[type="submit"]');
   const loginParams = new URLSearchParams(window.location.search);
+  const errorBox = document.getElementById("error-message");
+  const tabUser = document.getElementById("tab-user");
+  const tabAdmin = document.getElementById("tab-admin");
+  const tabHint = document.getElementById("tab-hint");
+
   const toastMessages = {
     account_created:
       "Account created. Check your email and verify your address before signing in.",
@@ -150,31 +200,29 @@ Stationery Hub{% endblock %}
 
   let adminOnly = loginParams.get("admin_only") === "1";
   let loginInProgress = false;
-  let requestedLoginButton = null;
 
-  function resetLoginButtons() {
+  function setMode(isAdmin) {
+    adminOnly = isAdmin;
+    tabUser.setAttribute("aria-selected", String(!isAdmin));
+    tabAdmin.setAttribute("aria-selected", String(isAdmin));
+    loginSubmitButton.textContent = isAdmin ? "Sign in as Admin" : "Sign In";
+    tabHint.textContent = isAdmin
+      ? "Admin accounts only. Use your admin email and password."
+      : "Sign in with your customer account.";
+    errorBox.classList.add("hidden");
+  }
+
+  function resetLoginButton() {
     loginInProgress = false;
     loginSubmitButton.disabled = false;
-    loginSubmitButton.textContent = "Sign In";
+    loginSubmitButton.textContent = adminOnly ? "Sign in as Admin" : "Sign In";
     loginSubmitButton.setAttribute("aria-busy", "false");
-    adminSignInButton.disabled = false;
-    adminSignInButton.textContent = "Sign in as Admin";
-    adminSignInButton.setAttribute("aria-busy", "false");
   }
 
-  function setButtonLoading(button, label) {
-    button.setAttribute("aria-busy", "true");
-    button.textContent = label;
-  }
+  tabUser.addEventListener("click", () => setMode(false));
+  tabAdmin.addEventListener("click", () => setMode(true));
+  setMode(adminOnly);
 
-  function signInAsAdmin() {
-    adminOnly = true;
-    requestedLoginButton = adminSignInButton;
-    loginForm.requestSubmit();
-    requestedLoginButton = null;
-  }
-
-  adminSignInButton.addEventListener("click", signInAsAdmin);
   document
     .getElementById("toggle-password")
     .addEventListener("click", function () {
@@ -188,65 +236,58 @@ Stationery Hub{% endblock %}
       }
     });
 
-  document
-    .getElementById("login-form")
-    .addEventListener("submit", async function (e) {
-      e.preventDefault();
-      if (loginInProgress) return;
+  loginForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (loginInProgress) return;
 
-      const activeButton =
-        requestedLoginButton || e.submitter || loginSubmitButton;
-      requestedLoginButton = null;
-      loginInProgress = true;
-      loginSubmitButton.disabled = true;
-      adminSignInButton.disabled = true;
-      activeButton.disabled = true;
-      setButtonLoading(activeButton, "Signing in...");
+    loginInProgress = true;
+    loginSubmitButton.disabled = true;
+    loginSubmitButton.setAttribute("aria-busy", "true");
+    loginSubmitButton.textContent = "Signing in...";
 
-      const email = document.getElementById("email").value;
-      const password = document.getElementById("password").value;
-      const errorBox = document.getElementById("error-message");
-      errorBox.classList.add("hidden");
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    errorBox.classList.add("hidden");
 
-      try {
-        const response = await fetch("{% url 'login' %}", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password, admin_only: adminOnly }),
-        });
-        const data = await response.json();
+    try {
+      const response = await fetch("{% url 'login' %}", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, admin_only: adminOnly }),
+      });
+      const data = await response.json();
 
-        if (response.ok) {
-          localStorage.setItem("access_token", data.access);
-          localStorage.setItem("refresh_token", data.refresh);
-          sessionStorage.setItem(
-            "stationery-notification",
-            data.role === "admin"
-              ? "Admin login successful."
-              : "Login successful.",
-          );
-          const next = adminOnly
-            ? "{% url 'dashboard' %}"
-            : loginParams.get("next");
-          const destination = next
-            ? new URL(next, window.location.origin)
-            : new URL("/", window.location.origin);
-          window.stationeryNavigate(
-            destination.origin === window.location.origin
-              ? destination.href
-              : "/",
-            { reload: true },
-          );
-        } else {
-          errorBox.textContent = data.detail || "Invalid email or password.";
-          errorBox.classList.remove("hidden");
-          resetLoginButtons();
-        }
-      } catch (err) {
-        errorBox.textContent = "Something went wrong. Please try again.";
+      if (response.ok) {
+        localStorage.setItem("access_token", data.access);
+        localStorage.setItem("refresh_token", data.refresh);
+        sessionStorage.setItem(
+          "stationery-notification",
+          data.role === "admin"
+            ? "Admin login successful."
+            : "Login successful.",
+        );
+        const next = adminOnly
+          ? "{% url 'dashboard' %}"
+          : loginParams.get("next");
+        const destination = next
+          ? new URL(next, window.location.origin)
+          : new URL("/", window.location.origin);
+        window.stationeryNavigate(
+          destination.origin === window.location.origin
+            ? destination.href
+            : "/",
+          { reload: true },
+        );
+      } else {
+        errorBox.textContent = data.detail || "Invalid email or password.";
         errorBox.classList.remove("hidden");
-        resetLoginButtons();
+        resetLoginButton();
       }
-    });
+    } catch (err) {
+      errorBox.textContent = "Something went wrong. Please try again.";
+      errorBox.classList.remove("hidden");
+      resetLoginButton();
+    }
+  });
 </script>
 {% endblock %}
